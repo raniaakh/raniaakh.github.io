@@ -56,10 +56,9 @@ export function homePage({ config, posts, cats, featured }) {
   dan yang dibaca &lt;span&gt;manusia&lt;/span&gt;.
   Yang di layarmu sekarang, keduanya.
 &lt;/h1&gt;</pre>
-      <p class="intro">${esc(config.intro)}</p>
       <button class="flip" type="button" id="flip" aria-pressed="false">Baca sebagai mesin</button>
     </div>
-    <div class="duo"><img src="rania.jpg" alt="Foto Rania" width="800" height="800"></div>
+    <div class="portrait"><img src="rania.jpg" alt="Foto Rania" width="800" height="800"></div>
   </div>
 </div>
 <main class="wrap">

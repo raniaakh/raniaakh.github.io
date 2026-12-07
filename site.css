@@ -6,7 +6,7 @@
 :root{color-scheme:light dark;
   --moss:light-dark(#3E4834,#22271D);--stone:light-dark(#ECE8DE,#171814);--paper:light-dark(#F5F2EA,#1F211B);
   --on:light-dark(#EEEADF,#E7E3D6);--ink:light-dark(#22231D,#E7E3D6);--muted:light-dark(#6A685C,#A09D8E);
-  --peach:light-dark(#F3C6A8,#E7B796);--peach-ink:light-dark(#9A4F27,#F0C2A3);--line:light-dark(#D3CEC0,#2F3128);
+  --peach:light-dark(#F3C6A8,#E7B796);--peach-ink:light-dark(#9A4F27,#F0C2A3);--halo:light-dark(#F6E2D3,#EAD5C4);--line:light-dark(#D3CEC0,#2F3128);
   --grot:"Familjen Grotesk",system-ui,sans-serif;--serif:"Source Serif 4",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -26,16 +26,20 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--peach);outline-offs
 .top nav a:hover,.top nav a[aria-current=page]{opacity:1}
 
 /* beranda */
-.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:end;padding-block:24px clamp(32px,5vw,56px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:end;padding-block:24px 0}
+.hero > div:first-child{padding-bottom:clamp(40px,6vw,72px)}
 .hero h1{font:700 clamp(36px,5.2vw,66px)/1 var(--grot);letter-spacing:-.03em;text-wrap:balance}
 .hero h1 .m{font:600 .82em var(--mono);letter-spacing:-.04em;color:var(--peach)}
 .hero h1 .h{font:italic 400 1.02em var(--serif);letter-spacing:-.01em;color:var(--peach)}
+.hero h1 .m,.hero h1 .h{line-height:0}
 .src{margin:0;font:400 clamp(15px,1.7vw,20px)/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:18px 20px;border-radius:12px;background:rgba(0,0,0,.18)}
 .hero .intro{font:400 19px/1.5 var(--serif);margin-top:18px;max-width:42ch;opacity:.85}
 .flip{margin-top:22px;font:700 14px var(--grot);color:var(--moss);background:var(--peach);border:0;border-radius:999px;min-height:44px;padding:0 20px;cursor:pointer}
 .flip[aria-pressed=true]{background:var(--on)}
-.duo{aspect-ratio:1;max-width:100%;border-radius:999px 999px 18px 18px;overflow:hidden;background:var(--peach)}
-.duo img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);mix-blend-mode:multiply;display:block}
+/* Foto berwarna, berdiri di tepi bawah pita: lengkung terang di belakang kepala, bahu terpotong garis pita. */
+.portrait{position:relative;width:100%;max-width:440px;justify-self:end;aspect-ratio:1/0.93;overflow:hidden}
+.portrait::before{content:"";position:absolute;left:9%;right:9%;top:4%;bottom:0;border-radius:999px 999px 0 0;background:var(--halo)}
+.portrait img{position:absolute;left:0;bottom:-9%;width:100%;height:auto;mix-blend-mode:multiply;display:block}
 
 .lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px;padding-block:clamp(32px,5vw,56px);border-bottom:1px solid var(--line);text-decoration:none}
 .kicker{font:700 13px var(--grot);color:var(--muted);display:block}
@@ -103,7 +107,9 @@ footer.band .mail{font-family:var(--mono);font-size:13px;opacity:.85;user-select
 
 @media(max-width:860px){
   .hero,.lead{grid-template-columns:1fr}
-  .duo{max-width:300px}
+  .hero{gap:0}
+  .hero > div:first-child{padding-bottom:28px}
+  .portrait{max-width:340px;justify-self:center}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:560px){.grid,.related .grid{grid-template-columns:1fr}.body{font-size:18px}}
