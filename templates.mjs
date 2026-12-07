@@ -24,15 +24,17 @@ ${FONTS}
 
 const topbar = (config) => `<div class="wrap"><header class="top">
   <a class="name" href="index.html">${esc(config.siteName)}</a>
-  <nav><a href="index.html" aria-current="page">Tulisan</a><a href="${esc(config.worksUrl)}" target="_blank" rel="noopener">Works ↗</a></nav>
+  <nav><a href="index.html" aria-current="page">Tulisan</a><a href="${esc(config.worksUrl)}" target="_blank" rel="noopener">Kode ↗</a></nav>
 </header></div>`;
 
 const footer = (config) => `<footer class="band"><div class="wrap foot">
-  <span>Selain menulis karya, aku juga menulis kode untuk website. <a href="${esc(config.worksUrl)}" target="_blank" rel="noopener">Lihat Works ↗</a></span>
+  <span>Selain menulis karya, aku juga menulis kode. <a href="${esc(config.worksUrl)}" target="_blank" rel="noopener">Lihat Kode ↗</a></span>
   <span class="mail">${esc(config.email)}</span>
 </div></footer>`;
 
-const label = (p) => `${p.category}${p.seriesKey && p.eps ? ` · Eps ${p.eps}` : ""}`;
+const label = (p) => p.episodes
+  ? `${p.category} · ${p.episodes} episode`
+  : `${p.category}${p.seriesKey && p.eps ? ` · Eps ${p.eps}` : ""}`;
 
 const item = (p) => `<a class="item" href="${esc(p.slug)}.html" data-cat="${esc(p.category)}">
   <q>${esc(p.insight)}</q>
@@ -40,17 +42,29 @@ const item = (p) => `<a class="item" href="${esc(p.slug)}.html" data-cat="${esc(
   <span>${esc(label(p))} · ${esc(p.dateShort)} ${esc(p.year)}</span>
 </a>`;
 
-export function homePage({ config, posts, cats, featured }) {
+export function homePage({ config, posts, cats, featured, series }) {
   const lead = featured;
-  const rest = posts;
-  const eps = posts.filter((p) => p.seriesKey).length;
+  // Arsip dihitung per judul: satu serial = satu entri, berapa pun episodenya.
+  const seen = new Set();
+  const rest = [];
+  for (const p of posts) {
+    if (!p.seriesKey) { rest.push(p); continue; }
+    if (seen.has(p.seriesKey)) continue;
+    seen.add(p.seriesKey);
+    const list = series[p.seriesKey];
+    rest.push({ ...list[0], dateShort: p.dateShort, year: p.year, episodes: list.length });
+  }
+  const serialCount = Object.keys(series).length;
   const stats = [
-    [posts.length, "tulisan terbit"],
+    [rest.length, "tulisan terbit"],
     [cats.length, "kategori"],
-    [eps, "episode serial"],
-    [config.worksCount, "situs klien live"]
+    [serialCount, "serial"]
   ];
-  const perCat = cats.map((c) => [c, posts.filter((p) => p.category === c).length]);
+  const perCat = cats.map((c) => {
+    const n = rest.filter((p) => p.category === c).length;
+    const eps = rest.filter((p) => p.category === c && p.episodes).reduce((a, p) => a + p.episodes, 0);
+    return [c, eps ? `${n} serial · ${eps} episode` : `${n} tulisan`];
+  });
   return `${head({ config, title: config.siteTitle, description: config.intro, url: config.siteUrl })}
 <body>
 <div class="stage"><div class="hcard">
@@ -70,7 +84,7 @@ export function homePage({ config, posts, cats, featured }) {
     <div class="portrait"><img src="rania.jpg" alt="Foto Rania" width="800" height="800"></div>
     <dl class="stats">${stats.map(([n, l]) => `<div><dt>${esc(l)}</dt><dd>${esc(n)}</dd></div>`).join("")}</dl>
   </div>
-  <ul class="cats">${perCat.map(([c, n]) => `<li><b>${esc(c)}</b><span>${n} tulisan</span></li>`).join("")}</ul>
+  <ul class="cats">${perCat.map(([c, n]) => `<li><b>${esc(c)}</b><span>${esc(n)}</span></li>`).join("")}</ul>
 </div></div>
 <main class="wrap">
   ${lead ? `<a class="lead" href="${esc(lead.slug)}.html">

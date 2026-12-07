@@ -169,7 +169,9 @@ async function main() {
   const posts = [];
   for (const r of rows) {
     const doc = await readDoc(r.docUrl, r.title);
-    let slug = slugify(r.title);
+    // Serial dikenali dari judulnya: baris Serial dengan judul sama = episode dari serial yang sama.
+    const seriesKey = r.category.toLowerCase() === "serial" ? (r.series || r.title) : "";
+    let slug = seriesKey && r.eps ? `${slugify(seriesKey)}-eps-${r.eps}` : slugify(r.title);
     if (used.has(slug)) slug = `${slug}-${slugify(String(r.no))}`;
     used.add(slug);
     const p = r.published;
@@ -180,7 +182,7 @@ async function main() {
       dateLong: p ? `${p.d} ${BULAN[p.m]} ${p.y}` : "",
       dateShort: p ? `${p.d} ${BULAN[p.m].slice(0, 3)}` : "",
       year: p ? p.y : "Tanpa tanggal",
-      seriesKey: r.category.toLowerCase() === "serial" ? (r.series || "Serial") : ""
+      seriesKey
     });
     console.log(`  ✓ ${slug}.html (${doc.words} kata)`);
   }
@@ -199,7 +201,7 @@ async function main() {
   await mkdir(OUT, { recursive: true });
   await copyFile(new URL("./site.css", import.meta.url), new URL("site.css", OUT));
   await copyFile(new URL("./assets/rania.jpg", import.meta.url), new URL("rania.jpg", OUT));
-  await writeFile(new URL("index.html", OUT), homePage({ config, posts, cats, featured }));
+  await writeFile(new URL("index.html", OUT), homePage({ config, posts, cats, featured, series }));
   await writeFile(new URL("404.html", OUT), notFoundPage({ config }));
   for (const p of posts) {
     const list = p.seriesKey ? series[p.seriesKey] : null;
