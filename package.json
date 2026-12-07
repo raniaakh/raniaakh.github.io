@@ -1,0 +1,10 @@
+{
+  "name": "rania-site",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "node-html-parser": "6.1.13",
+    "xlsx": "0.18.5"
+  }
+}

@@ -1,0 +1,210 @@
+// Ambil daftar tulisan dari Google Sheet (ekspor XLSX, supaya link smart chip ikut),
+// ambil isi tiap Google Doc (ekspor HTML), lalu tulis halaman statis ke folder dist/.
+import { mkdir, writeFile, copyFile, rm } from "node:fs/promises";
+import XLSX from "xlsx";
+import { parse } from "node-html-parser";
+import config from "./config.mjs";
+import { homePage, postPage, notFoundPage } from "./templates.mjs";
+
+const OUT = new URL("./dist/", import.meta.url);
+
+const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function get(url, as = "text") {
+  const res = await fetch(url, { redirect: "follow" });
+  if (!res.ok) throw new Error(`Gagal mengambil ${url} (HTTP ${res.status}). Pastikan aksesnya "Anyone with the link can view".`);
+  return as === "buffer" ? Buffer.from(await res.arrayBuffer()) : res.text();
+}
+
+// ---------- Sheet ----------
+function cellDate(cell) {
+  if (!cell || cell.v === "" || cell.v == null) return null;
+  if (typeof cell.v === "number") {
+    // Nomor seri tanggal spreadsheet: hari sejak 30 Des 1899.
+    const ms = Date.UTC(1899, 11, 30) + Math.round(cell.v * 86400000);
+    const d = new Date(ms);
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate() };
+  }
+  const t = String(cell.v).trim();
+  let m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return { y: +m[1], m: +m[2] - 1, d: +m[3] };
+  m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); // anggap format M/D/YYYY bawaan Sheets
+  if (m) return { y: +m[3], m: +m[1] - 1, d: +m[2] };
+  return null;
+}
+const truthy = (v) => /^(y|ya|yes|true|1|v|✓|x)$/i.test(String(v ?? "").trim());
+
+async function readSheet() {
+  const buf = await get(`https://docs.google.com/spreadsheets/d/${config.sheetId}/export?format=xlsx`, "buffer");
+  const wb = XLSX.read(buf);
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const range = XLSX.utils.decode_range(ws["!ref"]);
+  const col = {};
+  for (let c = range.s.c; c <= range.e.c; c++) {
+    const h = ws[XLSX.utils.encode_cell({ r: range.s.r, c })];
+    if (h && h.v != null) col[String(h.v).trim().toLowerCase()] = c;
+  }
+  for (const need of ["title", "content", "category", "status"]) {
+    if (!(need in col)) throw new Error(`Kolom "${need}" tidak ditemukan di baris pertama Sheet.`);
+  }
+  const at = (r, name) => (name in col ? ws[XLSX.utils.encode_cell({ r, c: col[name] })] : undefined);
+  const rows = [];
+  for (let r = range.s.r + 1; r <= range.e.r; r++) {
+    const title = String(at(r, "title")?.v ?? "").trim();
+    const content = at(r, "content");
+    const docUrl = content?.l?.Target || (String(content?.v ?? "").match(/https:\/\/docs\.google\.com\/document\/d\/[\w-]+/) || [])[0];
+    if (!title || !docUrl) continue; // baris yang belum diisi lengkap dilewati
+    rows.push({
+      no: at(r, "no")?.v ?? r,
+      title,
+      docUrl,
+      category: String(at(r, "category")?.v ?? "").trim() || "Lainnya",
+      status: String(at(r, "status")?.v ?? "").trim().toLowerCase(),
+      published: cellDate(at(r, "published_date")) || cellDate(at(r, "created_date")),
+      featured: truthy(at(r, "is_featured")?.v),
+      eps: Number(at(r, "eps")?.v) || null,
+      series: String(at(r, "series")?.v ?? "").trim()
+    });
+  }
+  return rows;
+}
+
+// ---------- Doc ----------
+function styleMap(root) {
+  const css = root.querySelectorAll("style").map((s) => s.text).join("\n");
+  const map = {};
+  for (const [, cls, body] of css.matchAll(/\.(c\d+)\{([^}]*)\}/g)) {
+    map[cls] = {
+      b: /font-weight:\s*(700|bold)/.test(body),
+      i: /font-style:\s*italic/.test(body),
+      u: /text-decoration:\s*underline/.test(body)
+    };
+  }
+  return map;
+}
+function realHref(href) {
+  try {
+    const u = new URL(href);
+    if (u.hostname === "www.google.com" && u.pathname === "/url") return u.searchParams.get("q") || href;
+  } catch {}
+  return href;
+}
+function inline(node, styles) {
+  let out = "";
+  for (const child of node.childNodes) {
+    if (child.nodeType === 3) { out += esc(child.text); continue; }
+    const tag = child.tagName?.toLowerCase();
+    if (tag === "br") { out += "<br>"; continue; }
+    if (tag === "img") continue; // gambar belum didukung di versi awal
+    let html = inline(child, styles);
+    if (!html.trim()) { out += html; continue; }
+    if (tag === "a" && child.getAttribute("href")) {
+      html = `<a href="${esc(realHref(child.getAttribute("href")))}" target="_blank" rel="noopener">${html}</a>`;
+    }
+    const st = (child.getAttribute?.("class") || "").split(/\s+/).reduce((a, c) => {
+      const s = styles[c]; if (s) { a.b ||= s.b; a.i ||= s.i; } return a;
+    }, { b: false, i: false });
+    if (st.i) html = `<em>${html}</em>`;
+    if (st.b) html = `<strong>${html}</strong>`;
+    out += html;
+  }
+  return out;
+}
+const norm = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+const docCache = new Map();
+async function readDoc(url, title) {
+  const id = (url.match(/\/document\/d\/([\w-]+)/) || [])[1];
+  if (!id) throw new Error(`Link Doc tidak dikenali: ${url}`);
+  if (!docCache.has(id)) docCache.set(id, get(`https://docs.google.com/document/d/${id}/export?format=html`));
+  const root = parse(await docCache.get(id));
+  const styles = styleMap(root);
+  const blocks = [];
+  const texts = [];
+  for (const el of root.querySelector("body")?.childNodes || []) {
+    const tag = el.tagName?.toLowerCase();
+    if (!tag) continue;
+    if (tag === "p" || /^h[1-6]$/.test(tag)) {
+      const text = el.text.replace(/\s+/g, " ").trim();
+      if (!text) continue;
+      if (!blocks.length && norm(text) === norm(title)) continue; // judul di baris pertama Doc
+      const html = inline(el, styles).replace(/\s+/g, " ").trim();
+      if (/^h[1-2]$/.test(tag)) blocks.push(`<h2>${html}</h2>`);
+      else if (/^h/.test(tag)) blocks.push(`<h3>${html}</h3>`);
+      else blocks.push(`<p>${html}</p>`);
+      texts.push(text);
+    } else if (tag === "ul" || tag === "ol") {
+      const items = el.querySelectorAll("li").map((li) => inline(li, styles).trim()).filter(Boolean);
+      if (items.length) {
+        blocks.push(`<${tag}>${items.map((i) => `<li>${i}</li>`).join("")}</${tag}>`);
+        texts.push(el.text);
+      }
+    } else if (tag === "hr") {
+      blocks.push(`<p class="sep" aria-hidden="true">· · ·</p>`);
+    }
+  }
+  const words = texts.join(" ").split(/\s+/).filter(Boolean).length;
+  const first = texts[0] || "";
+  const excerpt = first.length > 180 ? first.slice(0, 180).replace(/\s+\S*$/, "") + "…" : first;
+  return { html: blocks.join("\n"), words, excerpt };
+}
+
+// ---------- Rakit ----------
+function slugify(s) {
+  return s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "tulisan";
+}
+const sortKey = (p) => (p.published ? p.published.y * 10000 + p.published.m * 100 + p.published.d : 0);
+
+async function main() {
+  const rows = (await readSheet()).filter((r) => r.status === "published");
+  console.log(`Sheet: ${rows.length} tulisan berstatus published.`);
+  const used = new Set();
+  const posts = [];
+  for (const r of rows) {
+    const doc = await readDoc(r.docUrl, r.title);
+    let slug = slugify(r.title);
+    if (used.has(slug)) slug = `${slug}-${slugify(String(r.no))}`;
+    used.add(slug);
+    const p = r.published;
+    posts.push({
+      ...r, ...doc, slug,
+      minutes: Math.max(1, Math.round(doc.words / config.wordsPerMinute)),
+      dateLong: p ? `${p.d} ${BULAN[p.m]} ${p.y}` : "",
+      dateShort: p ? `${p.d} ${BULAN[p.m].slice(0, 3)}` : "",
+      year: p ? p.y : "Tanpa tanggal",
+      seriesKey: r.category.toLowerCase() === "serial" ? (r.series || "Serial") : ""
+    });
+    console.log(`  ✓ ${slug}.html (${doc.words} kata)`);
+  }
+  posts.sort((a, b) => sortKey(b) - sortKey(a) || Number(b.no) - Number(a.no));
+
+  // Serial: urutkan per nama serial berdasarkan eps.
+  const series = {};
+  for (const p of posts) if (p.seriesKey) (series[p.seriesKey] ||= []).push(p);
+  for (const list of Object.values(series)) list.sort((a, b) => (a.eps ?? 999) - (b.eps ?? 999));
+
+  const cats = [...new Set(posts.map((p) => p.category))]
+    .sort((a, b) => ((i) => (i < 0 ? 99 : i))(config.categoryOrder.indexOf(a)) - ((i) => (i < 0 ? 99 : i))(config.categoryOrder.indexOf(b)));
+  const featured = posts.find((p) => p.featured) || posts[0] || null;
+
+  await rm(OUT, { recursive: true, force: true });
+  await mkdir(OUT, { recursive: true });
+  await copyFile(new URL("./site.css", import.meta.url), new URL("site.css", OUT));
+  await writeFile(new URL("index.html", OUT), homePage({ config, posts, cats, featured }));
+  await writeFile(new URL("404.html", OUT), notFoundPage({ config }));
+  for (const p of posts) {
+    const list = p.seriesKey ? series[p.seriesKey] : null;
+    const related = posts
+      .filter((o) => o !== p && !(list && list.includes(o)))
+      .sort((a, b) => (b.category === p.category) - (a.category === p.category))
+      .slice(0, 2);
+    await writeFile(new URL(`${p.slug}.html`, OUT), postPage({ config, post: p, seriesList: list, related }));
+  }
+  const urls = ["", ...posts.map((p) => `${p.slug}.html`)].map((u) => `<url><loc>${config.siteUrl}${u}</loc></url>`).join("");
+  await writeFile(new URL("sitemap.xml", OUT), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
+  await writeFile(new URL(".nojekyll", OUT), "");
+  console.log(`Selesai: ${posts.length} halaman tulisan di dist/.`);
+}
+
+main().catch((e) => { console.error(e.message); process.exit(1); });
