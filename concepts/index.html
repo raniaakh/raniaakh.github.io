@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiga Arah Desain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Schibsted+Grotesk:wght@400;600;800&family=Familjen+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap">
+<style>
+/* VOICE: tegas tapi ramah; tanpa ornamen manis. Tiga proposal yang bisa dibandingkan berdampingan.
+   IDEA: tiap konsep adalah beranda yang benar-benar bisa dipakai, dengan tulisan aslimu dan fotomu.
+   PICTURE: fotomu, diperlakukan berbeda di tiap konsep (panel editor, kartu indeks, duotone).
+   COLOUR and TYPE: tiap konsep punya palet earth tone / pastel sendiri; halaman pembungkus netral.
+   LAYOUT: pemilih konsep di atas, lalu satu konsep penuh, lalu alasan desainnya. */
+:root{color-scheme:light dark;--bg:light-dark(#F4F3EF,#151513);--ink:light-dark(#1E1E1B,#ECEBE6);--muted:light-dark(#66655E,#A3A299);--line:light-dark(#DDDBD3,#30302C);--card:light-dark(#FFFFFF,#1E1E1B)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,p{margin:0}
+a{color:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.shell{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 64px;display:grid;gap:24px}
+.ask h1{font-size:clamp(28px,4vw,40px);line-height:1.1;text-wrap:balance}
+.ask p{color:var(--muted);margin-top:8px;max-width:62ch}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pick button{font:inherit;text-align:left;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:44px;display:grid;gap:2px}
+.pick button b{font-size:17px}
+.pick button span{font-size:13px;color:var(--muted)}
+.pick button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.frame{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.why div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:6px;align-content:start}
+.why b{font-size:14px}
+.why p{font-size:14.5px;color:var(--muted)}
+.mark{font-size:13px;color:var(--muted)}
+
+/* ===== Konsep 1: Dua Bahasa ===== */
+.c1{--b:light-dark(#E7E3D8,#1B1C18);--p:light-dark(#F6F3EC,#24251F);--i:light-dark(#22221E,#E9E6DB);--m:light-dark(#6B685E,#A4A192);--l:light-dark(#D6D1C3,#36372F);
+  --ol:light-dark(#56633A,#AEBB80);--li:light-dark(#7A6BA8,#BBB0E3);background:var(--b);color:var(--i);padding:clamp(20px,4vw,48px)}
+.c1 .mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+.c1 .serif{font-family:"Newsreader",Georgia,serif}
+.c1 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+.c1 .top nav{display:flex;gap:18px;color:var(--m)}
+.c1 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--l);border-radius:14px;overflow:hidden;margin-top:28px;background:var(--p)}
+.c1 .tab{display:flex;gap:0;border-bottom:1px solid var(--l);font-size:12.5px;color:var(--m)}
+.c1 .tab span{padding:9px 14px;border-right:1px solid var(--l)}
+.c1 .tab span.on{color:var(--i);background:var(--b)}
+.c1 .code{padding:24px;font-size:14.5px;line-height:1.9;border-right:1px solid var(--l)}
+.c1 .code i{font-style:normal;color:var(--m);display:inline-block;width:2.2em}
+.c1 .k{color:var(--li)}.c1 .s{color:var(--ol)}
+.c1 .prose{padding:28px;display:grid;gap:14px;align-content:center}
+.c1 .prose h1{font-family:"Newsreader",Georgia,serif;font-weight:400;font-size:clamp(34px,4.2vw,52px);line-height:1.04;text-wrap:balance}
+.c1 .prose p{font-family:"Newsreader",Georgia,serif;font-size:19px;color:var(--m)}
+.c1 .me{display:flex;align-items:center;gap:14px}
+.c1 .me img{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#fff;border:1px solid var(--l)}
+.c1 .me span{font-size:13px;color:var(--m)}
+.c1 .files{margin-top:28px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px}
+.c1 .tree{font-size:13.5px;line-height:2;color:var(--m)}
+.c1 .tree b{color:var(--i);font-weight:600}
+.c1 .list{display:grid}
+.c1 .row{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:16px;padding:16px 0;border-top:1px solid var(--l);text-decoration:none;align-items:baseline}
+.c1 .row .n{font-size:13px;color:var(--m)}
+.c1 .row h3{font-family:"Newsreader",Georgia,serif;font-weight:400;font-size:24px;line-height:1.2}
+.c1 .row p{font-family:"Newsreader",Georgia,serif;color:var(--m);margin-top:4px}
+.c1 .row .t{font-size:12.5px;color:var(--ol);white-space:nowrap}
+.c1 .row:hover h3{color:var(--li)}
+.c1 .focus{margin-top:32px;padding:22px 24px;border-radius:14px;background:var(--i);color:var(--b);display:grid;gap:8px}
+.c1 .focus .mono{font-size:12.5px;opacity:.7}
+.c1 .focus p.serif{font-size:22px;line-height:1.45}
+.c1 .focus p.serif span{opacity:.35}
+
+/* ===== Konsep 2: Indeks ===== */
+.c2{--b:light-dark(#FFFFFF,#161614);--i:light-dark(#1C1C1A,#EDEDE7);--m:light-dark(#64635D,#A6A59D);--l:light-dark(#1C1C1A,#EDEDE7);
+  --sage:light-dark(#CFDCC6,#394634);--butter:light-dark(#F0E2A6,#5A5130);--blush:light-dark(#EBCBC4,#5A3E3A);--sky:light-dark(#C9D7E4,#33414D);
+  background:var(--b);color:var(--i);font-family:"Schibsted Grotesk",system-ui,sans-serif;padding:clamp(20px,4vw,48px)}
+.c2 .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:2px solid var(--l);font-weight:600}
+.c2 .top nav{display:flex;gap:18px;font-weight:400}
+.c2 .hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0;border-bottom:2px solid var(--l)}
+.c2 .hero > div{padding:28px 24px 28px 0;display:grid;gap:16px;align-content:end}
+.c2 .hero h1{font-size:clamp(40px,6vw,76px);font-weight:800;line-height:.95;letter-spacing:-.03em}
+.c2 .hero p{font-size:18px;max-width:40ch}
+.c2 .hero .ph{border-left:2px solid var(--l);background:var(--sage);display:grid;place-items:end center;padding-top:16px;position:relative}
+.c2 .hero .ph img{width:88%;max-width:340px;mix-blend-mode:multiply;display:block}
+.c2 .hero .ph small{position:absolute;top:12px;left:14px;font-size:12px;font-weight:600}
+.c2 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:2px solid var(--l)}
+.c2 .facts div{padding:14px 16px 14px 0;font-size:13px}
+.c2 .facts div + div{padding-left:16px;border-left:1px solid var(--l)}
+.c2 .facts b{display:block;font-size:22px;font-weight:800}
+.c2 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}
+.c2 .card{border:2px solid var(--l);border-radius:4px;padding:16px;display:grid;gap:10px;align-content:start;min-height:220px;text-decoration:none;transition:transform .2s}
+.c2 .card:hover{transform:rotate(-2deg) translateY(-4px)}
+.c2 .card .id{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600}
+.c2 .card h3{font-size:22px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+.c2 .card p{font-size:14.5px}
+.c2 .op{background:var(--sage)}.c2 .cp{background:var(--butter)}.c2 .sr{background:var(--blush)}.c2 .rf{background:var(--sky)}
+.c2 .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;font-size:13px;color:var(--m)}
+.c2 .legend i{display:inline-block;width:12px;height:12px;border:1.5px solid var(--l);margin-right:6px;vertical-align:-1px}
+
+/* ===== Konsep 3: Satu Insight ===== */
+.c3{--moss:light-dark(#3E4834,#22271D);--stone:light-dark(#ECE8DE,#171814);--on:light-dark(#EEEADF,#E7E3D6);--i:light-dark(#22231D,#E7E3D6);--m:light-dark(#6A685C,#A09D8E);
+  --peach:light-dark(#F3C6A8,#E7B796);--l:light-dark(#D3CEC0,#2F3128);background:var(--stone);color:var(--i)}
+.c3 .band{background:var(--moss);color:var(--on);padding:clamp(20px,4vw,48px)}
+.c3 .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:700 15px "Familjen Grotesk",system-ui,sans-serif}
+.c3 .top nav{display:flex;gap:18px;font-weight:500;opacity:.8}
+.c3 .hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:end;margin-top:32px}
+.c3 h1{font:700 clamp(40px,6.4vw,80px)/.96 "Familjen Grotesk",system-ui,sans-serif;letter-spacing:-.03em;text-wrap:balance}
+.c3 h1{font-size:clamp(36px,5.2vw,66px);line-height:1}
+.c3 h1 .m{font:600 .82em "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.04em;color:var(--peach)}
+.c3 h1 .h{font:italic 400 1.02em "Source Serif 4",Georgia,serif;letter-spacing:-.01em;color:var(--peach)}
+.c3 .src{margin:0;font:400 clamp(15px,1.7vw,20px)/1.7 "JetBrains Mono",ui-monospace,monospace;color:var(--on);white-space:pre-wrap;overflow-wrap:anywhere;padding:18px 20px;border-radius:12px;background:rgba(0,0,0,.18)}
+.c3 .flip{margin-top:22px;font:700 14px "Familjen Grotesk",system-ui,sans-serif;color:var(--moss);background:var(--peach);border:0;border-radius:999px;min-height:44px;padding:0 20px;cursor:pointer}
+.c3 .flip[aria-pressed=true]{background:var(--on)}
+.c3 .hero p{font:400 19px/1.5 "Source Serif 4",Georgia,serif;margin-top:18px;max-width:42ch;opacity:.85}
+.c3 .duo{position:relative;aspect-ratio:1;max-width:100%;border-radius:999px 999px 18px 18px;overflow:hidden;background:var(--peach)}
+.c3 .duo img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);mix-blend-mode:multiply;display:block}
+.c3 .body{padding:clamp(20px,4vw,48px);display:grid;gap:28px}
+.c3 .lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px;padding-bottom:28px;border-bottom:1px solid var(--l)}
+.c3 .lead small{font:700 13px "Familjen Grotesk",system-ui,sans-serif;color:var(--m);display:block}
+.c3 .lead h2{font:700 30px/1.08 "Familjen Grotesk",system-ui,sans-serif;margin-top:8px}
+.c3 .lead blockquote{margin:0;font:italic 400 clamp(24px,3vw,34px)/1.3 "Source Serif 4",Georgia,serif}
+.c3 .lead blockquote + p{margin-top:14px;font-size:14px;color:var(--m)}
+.c3 .ins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.c3 .ins a{display:grid;gap:10px;text-decoration:none;align-content:start}
+.c3 .ins q{font:400 20px/1.4 "Source Serif 4",Georgia,serif}
+.c3 .ins span{font:700 14px "Familjen Grotesk",system-ui,sans-serif;color:var(--m)}
+.c3 .ins a:hover q{text-decoration:underline;text-decoration-color:var(--peach);text-decoration-thickness:3px}
+
+@media(max-width:860px){
+  .pick,.why{grid-template-columns:1fr}
+  .c1 .hero,.c1 .files,.c2 .hero,.c3 .hero,.c3 .lead{grid-template-columns:1fr}
+  .c1 .code{border-right:0;border-bottom:1px solid var(--l)}
+  .c1 .tree{display:none}
+  .c2 .hero > div{padding-right:0}
+  .c2 .hero .ph{border-left:0;border-top:2px solid var(--l);max-height:360px}
+  .c2 .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .c2 .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .c2 .facts div:nth-child(3){padding-left:0;border-left:0}
+  .c3 .ins{grid-template-columns:1fr}
+  .c3 .duo{max-width:320px}
+}
+@media(max-width:480px){.c2 .cards{grid-template-columns:1fr}.c1 .row{grid-template-columns:minmax(0,1fr)}.c1 .row .n{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <div class="ask">
+    <h1>Tiga arah desain untuk situsmu</h1>
+    <p>Semua memakai fotomu dan tulisan aslimu, "Bayi dan Kecerdasan Buatan". Pilih yang paling terasa seperti kamu, atau sebut bagian yang mau digabung.</p>
+  </div>
+  <div class="pick" role="group" aria-label="Pilih konsep">
+    <button type="button" data-v="ide-1" aria-pressed="true"><b>1 · Dua Bahasa</b><span>Kode di kiri, karya di kanan</span></button>
+    <button type="button" data-v="ide-2" aria-pressed="false"><b>2 · Indeks</b><span>Rapi, bernomor, pastel tegas</span></button>
+    <button type="button" data-v="ide-3" aria-pressed="false"><b>3 · Satu Insight</b><span>Tiap tulisan diwakili satu kalimat</span></button>
+  </div>
+  <p class="mark">Tiga judul selain "Bayi dan Kecerdasan Buatan" adalah contoh, untuk mengisi daftar.</p>
+
+  <!-- KONSEP 1 -->
+  <section class="frame" id="ide-1">
+    <div class="c1">
+      <div class="top"><b class="mono">rania.write()</b><nav class="mono"><span>tulisan</span><span>works</span><span>tentang</span></nav></div>
+      <div class="hero">
+        <div>
+          <div class="tab mono"><span class="on">hidup.js</span><span>catatan.md</span></div>
+          <div class="code mono" aria-hidden="true">
+<i>1</i><span class="k">const</span> rania = {<br>
+<i>2</i>&nbsp;&nbsp;menulis: [<span class="s">"kode"</span>, <span class="s">"karya"</span>],<br>
+<i>3</i>&nbsp;&nbsp;mode: <span class="s">"hyperfocus"</span>,<br>
+<i>4</i>&nbsp;&nbsp;mencari: <span class="s">"insight"</span>,<br>
+<i>5</i>};<br>
+<i>6</i><br>
+<i>7</i><span class="k">export default</span> rania;
+          </div>
+        </div>
+        <div class="prose">
+          <h1>Aku menulis dalam dua bahasa: kode dan karya.</h1>
+          <p>Yang satu dibaca mesin, yang satu dibaca manusia. Dua-duanya butuh logika dan kejujuran.</p>
+          <div class="me"><img src="rania.jpg" alt="Foto Rania"><span class="mono">rania · developer &amp; penulis</span></div>
+        </div>
+      </div>
+      <div class="files">
+        <div class="tree mono" aria-hidden="true"><b>/tulisan</b><br>├ opini/<br>├ cerpen/<br>├ serial/<br>└ refleksi/</div>
+        <div class="list">
+          <a class="row" href="#ide-1"><span class="n mono">001</span><div><h3>Bayi dan Kecerdasan Buatan</h3><p>Manusia sejak lahir pasti memiliki kecerdasan yang bermacam-macam.</p></div><span class="t mono">opini · 3 mnt</span></a>
+          <a class="row" href="#ide-1"><span class="n mono">002</span><div><h3>Hal yang Tidak Bisa Di-debug</h3><p>Ada bug yang hanya hilang kalau kita berhenti memaksa.</p></div><span class="t mono">refleksi · 4 mnt</span></a>
+          <a class="row" href="#ide-1"><span class="n mono">003</span><div><h3>Rapi Bukan Berarti Tenang</h3><p>Lemari yang tersusun belum tentu kepala yang tersusun.</p></div><span class="t mono">opini · 5 mnt</span></a>
+          <a class="row" href="#ide-1"><span class="n mono">004</span><div><h3>Lampu Kamar, Eps 1</h3><p>Kebiasaan kecil yang ternyata diperhatikan diam-diam.</p></div><span class="t mono">serial · 6 mnt</span></a>
+        </div>
+      </div>
+      <div class="focus">
+        <span class="mono">// mode fokus di halaman baca: paragraf lain meredup</span>
+        <p class="serif"><span>Prinsip berlatih ini yang pada akhirnya menjadi pegangan aku dalam mendidik Ameera.</span> Jika otak anak adalah tanah, orang tua hanya perlu menanam bibit-bibit terbaik di atasnya. <span>Disiram dan diberi pupuk.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- KONSEP 2 -->
+  <section class="frame" id="ide-2" hidden>
+    <div class="c2">
+      <div class="top"><span>RANIA / INDEKS</span><nav><span>Tulisan</span><span>Works</span><span>Tentang</span></nav></div>
+      <div class="hero">
+        <div>
+          <h1>Semua tulisan, tersusun rapi.</h1>
+          <p>Aku developer yang juga menulis opini, cerpen, serial, dan refleksi. Setiap tulisan punya nomor, kategori, dan tempatnya sendiri.</p>
+        </div>
+        <div class="ph"><small>FOTO · RANIA</small><img src="rania.jpg" alt="Foto Rania"></div>
+      </div>
+      <div class="facts">
+        <div><b>01</b>Opini</div><div><b>00</b>Cerpen terbit</div><div><b>03</b>Eps serial</div><div><b>01</b>Refleksi</div>
+      </div>
+      <div class="cards">
+        <a class="card op" href="#ide-2"><div class="id"><span>OP-001</span><span>7 Des 2026</span></div><h3>Bayi dan Kecerdasan Buatan</h3><p>Manusia sejak lahir pasti memiliki kecerdasan yang bermacam-macam.</p></a>
+        <a class="card rf" href="#ide-2"><div class="id"><span>RF-001</span><span>contoh</span></div><h3>Hal yang Tidak Bisa Di-debug</h3><p>Ada bug yang hanya hilang kalau kita berhenti memaksa.</p></a>
+        <a class="card sr" href="#ide-2"><div class="id"><span>SR-001 · Eps 1</span><span>contoh</span></div><h3>Lampu Kamar</h3><p>Kebiasaan kecil yang ternyata diperhatikan diam-diam.</p></a>
+        <a class="card cp" href="#ide-2"><div class="id"><span>CP-001</span><span>contoh</span></div><h3>Rapi Bukan Berarti Tenang</h3><p>Lemari yang tersusun belum tentu kepala yang tersusun.</p></a>
+      </div>
+      <div class="legend"><span><i style="background:var(--sage)"></i>Opini</span><span><i style="background:var(--butter)"></i>Cerpen</span><span><i style="background:var(--blush)"></i>Serial</span><span><i style="background:var(--sky)"></i>Refleksi</span><span>Kartu sedikit miring saat disentuh: susunan yang rapi, lalu sengaja diganggu.</span></div>
+    </div>
+  </section>
+
+  <!-- KONSEP 3 -->
+  <section class="frame" id="ide-3" hidden>
+    <div class="c3">
+      <div class="band">
+        <div class="top"><span>Rania</span><nav><span>Tulisan</span><span>Works</span><span>Tentang</span></nav></div>
+        <div class="hero">
+          <div>
+            <h1 id="human">Aku menulis dua hal: yang dibaca <span class="m">mesin</span> dan yang dibaca <span class="h">manusia</span>. Yang di layarmu sekarang, keduanya.</h1>
+            <pre id="machine" class="src" hidden aria-label="Kalimat yang sama dalam bentuk kode HTML">&lt;h1&gt;
+  Aku menulis dua hal:
+  yang dibaca &lt;span&gt;mesin&lt;/span&gt;
+  dan yang dibaca &lt;span&gt;manusia&lt;/span&gt;.
+  Yang di layarmu sekarang, keduanya.
+&lt;/h1&gt;</pre>
+            <button class="flip" type="button" id="flip" aria-pressed="false">Baca sebagai mesin</button>
+          </div>
+          <div class="duo"><img src="rania.jpg" alt="Foto Rania"></div>
+        </div>
+      </div>
+      <div class="body">
+        <div class="lead">
+          <div><small>Terbaru · Opini · 7 Des 2026</small><h2>Bayi dan Kecerdasan Buatan</h2></div>
+          <div><blockquote>"Jika otak anak adalah tanah, orang tua hanya perlu menanam bibit-bibit terbaik di atasnya."</blockquote><p>Satu kalimat insight diambil dari tulisannya, bukan potongan paragraf pertama.</p></div>
+        </div>
+        <div class="ins">
+          <a href="#ide-3"><q>Ada bug yang hanya hilang kalau kita berhenti memaksa.</q><span>Hal yang Tidak Bisa Di-debug · Refleksi</span></a>
+          <a href="#ide-3"><q>Lemari yang tersusun belum tentu kepala yang tersusun.</q><span>Rapi Bukan Berarti Tenang · Opini</span></a>
+          <a href="#ide-3"><q>Kebiasaan kecil yang ternyata diperhatikan diam-diam.</q><span>Lampu Kamar · Serial Eps 1</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="why" id="why"></div>
+</main>
+<script>
+{
+const why={
+  "ide-1":[["Dua jenis menulis","Hyperfocus-mu di kode dan karya jadi dua panel berdampingan: mono di kiri, serif di kanan."],["Mode fokus","Saat membaca, paragraf lain meredup. Cocok untuk pembaca yang mudah terdistraksi, dan untukmu sendiri."],["Earth tone","Batu, zaitun, dan lilac pucat. Tegas, tidak manis."]],
+  "ide-2":[["Untuk sisi OCD","Semua bernomor dan berkode kategori (OP-001, SR-001). Grid ketat, garis tebal, tidak ada yang melayang."],["Pastel tegas","Tiap kategori punya warna pastel sendiri dengan garis hitam, jadi tetap terlihat to the point."],["Suasana yang dirusak","Kartu miring sedikit saat disentuh: keteraturan yang sengaja diganggu, sesuai poin nomor 6."]],
+  "ide-3":[["Filosofis dan insightful","Tiap tulisan diwakili satu kalimat insight. Pembaca langsung tahu inti tulisan sebelum membuka."],["Dua pembaca, satu layar","Kalimatmu dibuktikan langsung: tombol \"Baca sebagai mesin\" membalik judul menjadi kode HTML-nya. Suasana dibangun, lalu dirusak, dengan sengaja."],["Foto duotone","Fotomu diolah jadi hitam putih di atas warna peach, di dalam pita hijau lumut yang tegas."]]
+};
+const btns=document.querySelectorAll(".pick button"),box=document.getElementById("why");
+function show(v){
+  if(!why[v])v="ide-1";
+  btns.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)));
+  document.querySelectorAll(".frame").forEach(f=>f.hidden=f.id!==v);
+  box.innerHTML="";
+  why[v].forEach(([t,d])=>{const el=document.createElement("div");const b=document.createElement("b");b.textContent=t;const p=document.createElement("p");p.textContent=d;el.append(b,p);box.append(el)});
+}
+btns.forEach(b=>b.addEventListener("click",()=>{history.replaceState(null,"","#"+b.dataset.v);show(b.dataset.v)}));
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+const flip=document.getElementById("flip"),human=document.getElementById("human"),machine=document.getElementById("machine");
+flip.addEventListener("click",()=>{
+  const toMachine=machine.hidden;
+  machine.hidden=!toMachine;human.hidden=toMachine;
+  flip.setAttribute("aria-pressed",String(toMachine));
+  flip.textContent=toMachine?"Baca sebagai manusia":"Baca sebagai mesin";
+});
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

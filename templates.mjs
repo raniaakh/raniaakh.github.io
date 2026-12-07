@@ -1,9 +1,9 @@
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Instrument+Sans:wght@400;500;600&display=swap">`;
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap">`;
 
-function head({ title, description, url, type = "website" }) {
+function head({ config, title, description, url, type = "website" }) {
   return `<!DOCTYPE html>
 <html lang="id">
 <head>
@@ -15,75 +15,57 @@ function head({ title, description, url, type = "website" }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(url)}">
+<meta property="og:image" content="${esc(config.siteUrl)}rania.jpg">
 <link rel="canonical" href="${esc(url)}">
 ${FONTS}
 <link rel="stylesheet" href="site.css">
 </head>`;
 }
 
-function topbar(config) {
-  return `<div class="wrap"><header class="top">
+const topbar = (config) => `<div class="wrap"><header class="top">
   <a class="name" href="index.html">${esc(config.siteName)}</a>
   <nav><a href="index.html" aria-current="page">Tulisan</a><a href="${esc(config.worksUrl)}" target="_blank" rel="noopener">Works ↗</a></nav>
 </header></div>`;
-}
 
-function footer(config) {
-  return `<div class="wrap"><div class="foot">
-  <span>Selain menulis, aku juga membuat website. <a href="${esc(config.worksUrl)}" target="_blank" rel="noopener">Lihat Works ↗</a></span>
-  <span>${esc(config.email)}</span>
-</div></div>`;
-}
+const footer = (config) => `<footer class="band"><div class="wrap foot">
+  <span>Selain menulis karya, aku juga menulis kode untuk website. <a href="${esc(config.worksUrl)}" target="_blank" rel="noopener">Lihat Works ↗</a></span>
+  <span class="mail">${esc(config.email)}</span>
+</div></footer>`;
 
-const WINDOW = `<svg class="window" viewBox="0 0 500 400" role="img" aria-label="Ilustrasi jendela kamar saat senja">
-<defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
-<linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sun)" stop-opacity=".45"/><stop offset="1" stop-color="var(--sun)" stop-opacity="0"/></linearGradient>
-<clipPath id="pane"><rect x="70" y="30" width="360" height="250" rx="120" ry="120"/></clipPath>
-</defs>
-<g clip-path="url(#pane)">
-<rect x="70" y="30" width="360" height="250" fill="url(#sky)"/>
-<circle cx="300" cy="190" r="46" fill="var(--sun)"/>
-<path d="M60 230 Q160 170 260 215 T450 200 V290 H60Z" fill="var(--hill1)"/>
-<path d="M60 260 Q180 215 300 250 T450 240 V290 H60Z" fill="var(--hill2)"/>
-</g>
-<rect x="70" y="30" width="360" height="250" rx="120" ry="120" fill="none" stroke="var(--frame)" stroke-width="10"/>
-<line x1="250" y1="34" x2="250" y2="278" stroke="var(--frame)" stroke-width="6"/>
-<line x1="74" y1="170" x2="426" y2="170" stroke="var(--frame)" stroke-width="6"/>
-<rect x="40" y="280" width="420" height="16" rx="4" fill="var(--frame)"/>
-<path d="M70 296 H430 L470 400 H30Z" fill="url(#glow)"/>
-<g transform="translate(110 238)"><rect x="0" y="22" width="34" height="20" rx="4" fill="var(--rose)"/>
-<path d="M17 24 C 4 10, 2 -2, 8 -10 M17 24 C 22 6, 30 -2, 36 -4 M17 24 C 14 8, 18 -6, 22 -14" stroke="var(--frame)" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-<g transform="translate(330 252)"><rect x="0" y="6" width="30" height="22" rx="5" fill="var(--bg)" stroke="var(--frame)" stroke-width="3"/>
-<path d="M30 12 q10 0 10 8 t-10 6" fill="none" stroke="var(--frame)" stroke-width="3"/>
-<path d="M9 0 q-4 -8 2 -14 M19 0 q-4 -8 2 -14" stroke="var(--muted)" stroke-width="2" fill="none" stroke-linecap="round"/></g>
-<g transform="translate(190 330) rotate(-6)"><rect width="120" height="56" rx="3" fill="var(--bg)" stroke="var(--frame)" stroke-width="3"/>
-<line x1="60" y1="2" x2="60" y2="54" stroke="var(--frame)" stroke-width="2"/>
-<g stroke="var(--muted)" stroke-width="2"><line x1="10" y1="16" x2="50" y2="16"/><line x1="10" y1="26" x2="46" y2="26"/><line x1="10" y1="36" x2="50" y2="36"/><line x1="70" y1="16" x2="110" y2="16"/><line x1="70" y1="26" x2="100" y2="26"/></g></g>
-</svg>`;
+const label = (p) => `${p.category}${p.seriesKey && p.eps ? ` · Eps ${p.eps}` : ""}`;
 
-const epsLabel = (p) => (p.seriesKey && p.eps ? ` · Eps ${p.eps}` : "");
+const item = (p) => `<a class="item" href="${esc(p.slug)}.html" data-cat="${esc(p.category)}">
+  <q>${esc(p.insight)}</q>
+  <h3>${esc(p.title)}</h3>
+  <span>${esc(label(p))} · ${esc(p.dateShort)} ${esc(p.year)}</span>
+</a>`;
 
 export function homePage({ config, posts, cats, featured }) {
-  const years = [...new Set(posts.map((p) => p.year))];
-  const list = years.map((y) => `<div class="year" data-year>
-  <h3>${esc(y)}</h3>
-  <div class="posts">${posts.filter((p) => p.year === y).map((p) => `
-    <a class="post" href="${esc(p.slug)}.html" data-cat="${esc(p.category)}"><h4>${esc(p.title)}</h4><span class="when">${esc(p.dateShort)}</span><span class="cat">${esc(p.category)}${esc(epsLabel(p))}</span><p>${esc(p.excerpt)}</p></a>`).join("")}
-  </div>
-</div>`).join("\n");
-
-  return `${head({ title: config.siteTitle, description: config.intro, url: config.siteUrl })}
+  const lead = featured;
+  const rest = posts;
+  return `${head({ config, title: config.siteTitle, description: config.intro, url: config.siteUrl })}
 <body>
-${topbar(config)}
+<div class="band">
+  ${topbar(config)}
+  <div class="wrap hero">
+    <div>
+      <h1 id="human">Aku menulis dua hal: yang dibaca <span class="m">mesin</span> dan yang dibaca <span class="h">manusia</span>. Yang di layarmu sekarang, keduanya.</h1>
+      <pre id="machine" class="src" hidden aria-label="Kalimat yang sama dalam bentuk kode HTML">&lt;h1&gt;
+  Aku menulis dua hal:
+  yang dibaca &lt;span&gt;mesin&lt;/span&gt;
+  dan yang dibaca &lt;span&gt;manusia&lt;/span&gt;.
+  Yang di layarmu sekarang, keduanya.
+&lt;/h1&gt;</pre>
+      <p class="intro">${esc(config.intro)}</p>
+      <button class="flip" type="button" id="flip" aria-pressed="false">Baca sebagai mesin</button>
+    </div>
+    <div class="duo"><img src="rania.jpg" alt="Foto Rania" width="800" height="800"></div>
+  </div>
+</div>
 <main class="wrap">
-  <section class="intro">
-    <div><h1>${esc(config.headline)}</h1><p>${esc(config.intro)}</p></div>
-    ${WINDOW}
-  </section>
-  ${featured ? `<a class="featured" href="${esc(featured.slug)}.html">
-    <div><span class="lbl">Tulisan pilihan · ${esc(featured.category)}</span><h2>${esc(featured.title)}</h2><p class="meta">${esc(featured.dateLong)} · ${featured.minutes} menit baca</p></div>
-    <p>${esc(featured.excerpt)}</p>
+  ${lead ? `<a class="lead" href="${esc(lead.slug)}.html">
+    <div><span class="kicker">${lead.featured ? "Pilihan" : "Terbaru"} · ${esc(label(lead))} · ${esc(lead.dateLong)}</span><h2>${esc(lead.title)}</h2><p class="meta">${lead.minutes} menit baca</p></div>
+    <div><blockquote>“${esc(lead.insight)}”</blockquote><span class="more">Baca tulisannya →</span></div>
   </a>` : ""}
   <section class="archive" aria-labelledby="arsip">
     <div class="ahead">
@@ -92,19 +74,25 @@ ${topbar(config)}
         ${["Semua", ...cats].map((c, i) => `<button class="chip" type="button" aria-pressed="${i === 0}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}
       </div>
     </div>
-    ${posts.length ? list : `<p class="empty">Belum ada tulisan yang terbit. Ubah status di Sheet menjadi "published" untuk menampilkannya.</p>`}
+    ${rest.length ? `<div class="grid">${rest.map(item).join("")}</div>` : `<p class="empty">Belum ada tulisan yang terbit. Ubah status di Sheet menjadi "published" untuk menampilkannya.</p>`}
     <p class="empty" id="none" hidden>Belum ada tulisan di kategori ini.</p>
   </section>
 </main>
 ${footer(config)}
 <script>
 {
+const flip=document.getElementById("flip"),human=document.getElementById("human"),machine=document.getElementById("machine");
+flip.addEventListener("click",()=>{
+  const toMachine=machine.hidden;
+  machine.hidden=!toMachine;human.hidden=toMachine;
+  flip.setAttribute("aria-pressed",String(toMachine));
+  flip.textContent=toMachine?"Baca sebagai manusia":"Baca sebagai mesin";
+});
 const chips=document.querySelectorAll(".chip"),none=document.getElementById("none");
 chips.forEach(b=>b.addEventListener("click",()=>{
   const c=b.dataset.c;let shown=0;
   chips.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
-  document.querySelectorAll(".post").forEach(p=>{const on=c==="Semua"||p.dataset.cat===c;p.hidden=!on;if(on)shown++});
-  document.querySelectorAll("[data-year]").forEach(y=>{y.hidden=!y.querySelector(".post:not([hidden])")});
+  document.querySelectorAll(".archive .item").forEach(p=>{const on=c==="Semua"||p.dataset.cat===c;p.hidden=!on;if(on)shown++});
   none.hidden=shown>0;
 }));
 }
@@ -126,16 +114,21 @@ export function postPage({ config, post: p, seriesList, related }) {
   </section>` : "";
   const wa = `https://wa.me/?text=${encodeURIComponent(`${p.title} — ${url}`)}`;
 
-  return `${head({ title: `${p.title} · ${config.siteTitle}`, description: p.excerpt, url, type: "article" })}
+  return `${head({ config, title: `${p.title} · ${config.siteTitle}`, description: p.insight || p.excerpt, url, type: "article" })}
 <body>
 <div class="progress" id="progress"></div>
-${topbar(config)}
+<div class="band">
+  ${topbar(config)}
+  <div class="wrap phead"><div class="inner">
+    <a class="back" href="index.html">← Semua tulisan</a>
+    <span class="kicker">${esc(label(p))}</span>
+    <h1>${esc(p.title)}</h1>
+    ${p.insight ? `<p class="insight">“${esc(p.insight)}”</p>` : ""}
+    <div class="meta"><span>${esc(p.dateLong)}</span><span>${p.minutes} menit baca</span></div>
+  </div></div>
+</div>
 <main>
 <article class="read">
-  <a class="back" href="index.html">← Semua tulisan</a>
-  <span class="lbl">${esc(p.category)}${esc(epsLabel(p))}</span>
-  <h1>${esc(p.title)}</h1>
-  <div class="meta"><span>${esc(p.dateLong)}</span><span>${p.minutes} menit baca</span></div>
   <div class="body">
 ${p.html}
   </div>
@@ -145,9 +138,7 @@ ${p.html}
     <a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">Bagikan ke WhatsApp</a>
     <button class="btn" type="button" id="copy" data-url="${esc(url)}">Salin link</button>
   </div>
-  ${related.length ? `<section class="more"><h2>Tulisan lainnya</h2><div class="cards">${related.map((r) => `
-    <a class="card" href="${esc(r.slug)}.html"><span>${esc(r.category)}${esc(epsLabel(r))}</span><h4>${esc(r.title)}</h4><p>${esc(r.excerpt)}</p></a>`).join("")}
-  </div></section>` : ""}
+  ${related.length ? `<section class="related"><h2>Tulisan lainnya</h2><div class="grid">${related.map(item).join("")}</div></section>` : ""}
 </article>
 </main>
 ${footer(config)}
@@ -167,10 +158,10 @@ copy.addEventListener("click",()=>{
 }
 
 export function notFoundPage({ config }) {
-  return `${head({ title: `Halaman tidak ditemukan · ${config.siteTitle}`, description: config.intro, url: config.siteUrl })}
+  return `${head({ config, title: `Halaman tidak ditemukan · ${config.siteTitle}`, description: config.intro, url: config.siteUrl })}
 <body>
-${topbar(config)}
-<main class="read"><h1>Halaman ini tidak ada.</h1><p class="empty">Mungkin tulisannya sudah dipindah atau judulnya berubah. <a href="index.html">Kembali ke semua tulisan</a>.</p></main>
+<div class="band">${topbar(config)}<div class="wrap phead"><div class="inner"><h1>Halaman ini tidak ada.</h1><p class="insight">Mungkin judulnya berubah, atau tulisannya sedang disimpan dulu.</p></div></div></div>
+<main class="read"><p><a class="btn" href="index.html">Kembali ke semua tulisan</a></p></main>
 ${footer(config)}
 </body>
 </html>`;

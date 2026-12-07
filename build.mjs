@@ -64,7 +64,8 @@ async function readSheet() {
       published: cellDate(at(r, "published_date")) || cellDate(at(r, "created_date")),
       featured: truthy(at(r, "is_featured")?.v),
       eps: Number(at(r, "eps")?.v) || null,
-      series: String(at(r, "series")?.v ?? "").trim()
+      series: String(at(r, "series")?.v ?? "").trim(),
+      insight: String(at(r, "insight")?.v ?? "").trim()
     });
   }
   return rows;
@@ -147,7 +148,12 @@ async function readDoc(url, title) {
   const words = texts.join(" ").split(/\s+/).filter(Boolean).length;
   const first = texts[0] || "";
   const excerpt = first.length > 180 ? first.slice(0, 180).replace(/\s+\S*$/, "") + "…" : first;
-  return { html: blocks.join("\n"), words, excerpt };
+  // Insight cadangan: frasa tebal/miring pertama yang cukup panjang, kalau kolom "insight" di Sheet kosong.
+  const marked = blocks.join(" ").match(/<(strong|em)>(.*?)<\/\1>/g) || [];
+  const plain = (h) => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
+  const emphasis = marked.map(plain).find((t) => t.split(/\s+/).length >= 5) || "";
+  const firstSentence = (first.match(/^.*?[.!?](\s|$)/) || [first])[0].trim();
+  return { html: blocks.join("\n"), words, excerpt, autoInsight: emphasis ? emphasis.replace(/[.,;:]$/, "") + "." : firstSentence };
 }
 
 // ---------- Rakit ----------
@@ -169,6 +175,7 @@ async function main() {
     const p = r.published;
     posts.push({
       ...r, ...doc, slug,
+      insight: r.insight || doc.autoInsight,
       minutes: Math.max(1, Math.round(doc.words / config.wordsPerMinute)),
       dateLong: p ? `${p.d} ${BULAN[p.m]} ${p.y}` : "",
       dateShort: p ? `${p.d} ${BULAN[p.m].slice(0, 3)}` : "",
@@ -191,6 +198,7 @@ async function main() {
   await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
   await copyFile(new URL("./site.css", import.meta.url), new URL("site.css", OUT));
+  await copyFile(new URL("./assets/rania.jpg", import.meta.url), new URL("rania.jpg", OUT));
   await writeFile(new URL("index.html", OUT), homePage({ config, posts, cats, featured }));
   await writeFile(new URL("404.html", OUT), notFoundPage({ config }));
   for (const p of posts) {

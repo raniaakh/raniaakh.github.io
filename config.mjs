@@ -4,8 +4,8 @@ export default {
   siteUrl: "https://raniaakh.github.io/",
   siteName: "Rania",
   siteTitle: "Catatan Rania",
-  headline: "Catatan tentang hidup, belajar, dan hal-hal yang layak dipikirkan pelan-pelan.",
-  intro: "Halo, aku Rania. Di sini aku menulis opini, cerpen, serial, dan refleksi dari pengalaman sehari-hari.",
+  // Headline beranda ada di templates.mjs (fungsi homePage), karena kata "mesin" dan "manusia" diberi gaya khusus.
+  intro: "Catatan pendek dan panjang dari seorang developer yang suka mencari makna di balik hal sehari-hari.",
   email: "raniaakhmalia@gmail.com",
   worksUrl: "https://raniaakh.github.io/works/",
   // Urutan filter kategori di beranda. Kategori lain dari Sheet ditambahkan di belakang.
