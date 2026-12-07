@@ -8,6 +8,7 @@ export default {
   intro: "Catatan pendek dan panjang dari seorang developer yang suka mencari makna di balik hal sehari-hari.",
   email: "raniaakhmalia@gmail.com",
   worksUrl: "https://raniaakh.github.io/works/",
+  worksCount: 5, // jumlah proyek di halaman Works, tampil sebagai angka di beranda
   // Urutan filter kategori di beranda. Kategori lain dari Sheet ditambahkan di belakang.
   categoryOrder: ["Opini", "Cerpen", "Serial", "Refleksi"],
   wordsPerMinute: 200

@@ -43,12 +43,21 @@ const item = (p) => `<a class="item" href="${esc(p.slug)}.html" data-cat="${esc(
 export function homePage({ config, posts, cats, featured }) {
   const lead = featured;
   const rest = posts;
+  const eps = posts.filter((p) => p.seriesKey).length;
+  const stats = [
+    [posts.length, "tulisan terbit"],
+    [cats.length, "kategori"],
+    [eps, "episode serial"],
+    [config.worksCount, "situs klien live"]
+  ];
+  const perCat = cats.map((c) => [c, posts.filter((p) => p.category === c).length]);
   return `${head({ config, title: config.siteTitle, description: config.intro, url: config.siteUrl })}
 <body>
-<div class="band">
+<div class="stage"><div class="hcard">
   ${topbar(config)}
-  <div class="wrap hero">
-    <div>
+  <div class="hero">
+    <div class="htext">
+      <p class="hello">Halo, aku Rania.</p>
       <h1 id="human">Aku menulis dua hal: yang dibaca <span class="m">mesin</span> dan yang dibaca <span class="h">manusia</span>. Yang di layarmu sekarang, keduanya.</h1>
       <pre id="machine" class="src" hidden aria-label="Kalimat yang sama dalam bentuk kode HTML">&lt;h1&gt;
   Aku menulis dua hal:
@@ -59,8 +68,10 @@ export function homePage({ config, posts, cats, featured }) {
       <button class="flip" type="button" id="flip" aria-pressed="false">Baca sebagai mesin</button>
     </div>
     <div class="portrait"><img src="rania.jpg" alt="Foto Rania" width="800" height="800"></div>
+    <dl class="stats">${stats.map(([n, l]) => `<div><dt>${esc(l)}</dt><dd>${esc(n)}</dd></div>`).join("")}</dl>
   </div>
-</div>
+  <ul class="cats">${perCat.map(([c, n]) => `<li><b>${esc(c)}</b><span>${n} tulisan</span></li>`).join("")}</ul>
+</div></div>
 <main class="wrap">
   ${lead ? `<a class="lead" href="${esc(lead.slug)}.html">
     <div><span class="kicker">${lead.featured ? "Pilihan" : "Terbaru"} · ${esc(label(lead))} · ${esc(lead.dateLong)}</span><h2>${esc(lead.title)}</h2><p class="meta">${lead.minutes} menit baca</p></div>
