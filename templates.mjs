@@ -63,7 +63,7 @@ export function homePage({ config, posts, cats, featured, series }) {
   const perCat = cats.map((c) => {
     const n = rest.filter((p) => p.category === c).length;
     const eps = rest.filter((p) => p.category === c && p.episodes).reduce((a, p) => a + p.episodes, 0);
-    return [c, eps ? `${n} serial · ${eps} episode` : `${n} tulisan`];
+    return [c, !n ? "Masih kosong" : eps ? `${n} serial · ${eps} episode` : `${n} tulisan`];
   });
   return `${head({ config, title: config.siteTitle, description: config.intro, url: config.siteUrl })}
 <body>

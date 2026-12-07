@@ -50,7 +50,11 @@ async function readSheet() {
   }
   const at = (r, name) => (name in col ? ws[XLSX.utils.encode_cell({ r, c: col[name] })] : undefined);
   const rows = [];
+  const allCats = [];
   for (let r = range.s.r + 1; r <= range.e.r; r++) {
+    // Kategori dihitung dari semua baris, apa pun statusnya, supaya kategori yang belum terisi tetap terlihat.
+    const cat = String(at(r, "category")?.v ?? "").trim();
+    if (cat && !allCats.includes(cat)) allCats.push(cat);
     const title = String(at(r, "title")?.v ?? "").trim();
     const content = at(r, "content");
     const docUrl = content?.l?.Target || (String(content?.v ?? "").match(/https:\/\/docs\.google\.com\/document\/d\/[\w-]+/) || [])[0];
@@ -68,7 +72,7 @@ async function readSheet() {
       insight: String(at(r, "insight")?.v ?? "").trim()
     });
   }
-  return rows;
+  return { rows, allCats };
 }
 
 // ---------- Doc ----------
@@ -163,8 +167,9 @@ function slugify(s) {
 const sortKey = (p) => (p.published ? p.published.y * 10000 + p.published.m * 100 + p.published.d : 0);
 
 async function main() {
-  const rows = (await readSheet()).filter((r) => r.status === "published");
-  console.log(`Sheet: ${rows.length} tulisan berstatus published.`);
+  const sheet = await readSheet();
+  const rows = sheet.rows.filter((r) => r.status === "published");
+  console.log(`Sheet: ${rows.length} baris berstatus published, kategori: ${sheet.allCats.join(", ")}.`);
   const used = new Set();
   const posts = [];
   for (const r of rows) {
@@ -193,7 +198,7 @@ async function main() {
   for (const p of posts) if (p.seriesKey) (series[p.seriesKey] ||= []).push(p);
   for (const list of Object.values(series)) list.sort((a, b) => (a.eps ?? 999) - (b.eps ?? 999));
 
-  const cats = [...new Set(posts.map((p) => p.category))]
+  const cats = [...new Set([...sheet.allCats, ...posts.map((p) => p.category)])]
     .sort((a, b) => ((i) => (i < 0 ? 99 : i))(config.categoryOrder.indexOf(a)) - ((i) => (i < 0 ? 99 : i))(config.categoryOrder.indexOf(b)));
   const featured = posts.find((p) => p.featured) || posts[0] || null;
 
