@@ -2,7 +2,7 @@
 export default {
   sheetId: "1_vPYWw9durkkpUX0wMTsxQa7X5rtvwmtKkvnyKpvW_Y",
   siteUrl: "https://raniaakh.github.io/",
-  siteName: "Rania",
+  siteName: "Rania Akhmalia",
   siteTitle: "Catatan Rania",
   // Headline beranda ada di templates.mjs (fungsi homePage), karena kata "mesin" dan "manusia" diberi gaya khusus.
   intro: "Catatan pendek dan panjang dari seorang developer yang suka mencari makna di balik hal sehari-hari.",
