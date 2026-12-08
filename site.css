@@ -34,7 +34,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--peach);outline-offs
 .hello{font:italic 400 clamp(18px,1.8vw,22px) var(--serif);color:var(--peach);margin-bottom:14px;display:flex;align-items:center;gap:12px}
 /* Foto kecil saja, seperti tanda tangan di samping sapaan. */
 .avatar{position:relative;width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--halo);flex:none}
-.avatar img{position:absolute;left:50%;top:-4%;width:190%;max-width:none;height:auto;transform:translateX(-50%);mix-blend-mode:multiply}
+.avatar img{position:absolute;left:50%;top:-9%;width:145%;max-width:none;height:auto;transform:translateX(-53%);mix-blend-mode:multiply}
 .hero h1{font:700 clamp(30px,3.7vw,50px)/1.02 var(--grot);letter-spacing:-.03em;text-wrap:balance}
 .hero h1 .m{font:600 .82em var(--mono);letter-spacing:-.04em;color:var(--peach)}
 .hero h1 .h{font:italic 400 1.02em var(--serif);letter-spacing:-.01em;color:var(--peach)}
