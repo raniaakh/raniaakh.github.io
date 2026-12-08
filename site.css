@@ -133,3 +133,8 @@ footer.band .mail{font-family:var(--mono);font-size:13px;opacity:.85;user-select
   .hero{grid-template-columns:1fr}.mark{min-height:280px}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-last-child(2){border-bottom:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* foto di dalam tulisan */
+.body figure{margin:.4em 0;display:grid;gap:10px}
+.body figure img{width:100%;height:auto;border-radius:12px;display:block;background:var(--paper)}
+.body figcaption{font:400 14px/1.5 var(--grot);color:var(--muted);text-align:center}

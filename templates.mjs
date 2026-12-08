@@ -31,9 +31,10 @@ const footer = (config) => `<footer class="band"><div class="wrap foot">
   <span class="mail">${esc(config.email)}</span>
 </div></footer>`;
 
+// Episode yang judulnya bukan nama serial (serial dari satu Doc) menyebut nama serialnya di label.
 const label = (p) => p.episodes
   ? `${p.category} · ${p.episodes} episode`
-  : `${p.category}${p.seriesKey && p.eps ? ` · Eps ${p.eps}` : ""}`;
+  : `${p.category}${p.seriesKey && p.title !== p.seriesKey ? ` · ${p.seriesKey}` : ""}${p.seriesKey && p.eps ? ` · Eps ${p.eps}` : ""}`;
 
 const item = (p) => `<a class="item" href="${esc(p.slug)}.html" data-cat="${esc(p.category)}">
   <q>${esc(p.insight)}</q>
@@ -51,7 +52,7 @@ export function homePage({ config, posts, cats, featured, series }) {
     if (seen.has(p.seriesKey)) continue;
     seen.add(p.seriesKey);
     const list = series[p.seriesKey];
-    rest.push({ ...list[0], dateShort: p.dateShort, year: p.year, episodes: list.length });
+    rest.push({ ...list[0], title: p.seriesKey, insight: list[0].seriesInsight || list[0].insight, dateShort: p.dateShort, year: p.year, episodes: list.length });
   }
   const serialCount = Object.keys(series).length;
   const stats = [

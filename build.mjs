@@ -101,7 +101,7 @@ function inline(node, styles) {
     if (child.nodeType === 3) { out += esc(child.text); continue; }
     const tag = child.tagName?.toLowerCase();
     if (tag === "br") { out += "<br>"; continue; }
-    if (tag === "img") continue; // gambar belum didukung di versi awal
+    if (tag === "img") continue; // gambar diambil terpisah oleh figures()
     let html = inline(child, styles);
     if (!html.trim()) { out += html; continue; }
     if (tag === "a" && child.getAttribute("href")) {
@@ -118,6 +118,38 @@ function inline(node, styles) {
 }
 const norm = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
+// Gambar di Doc disimpan sebagai file di dist/img/ (ditulis di akhir build).
+const images = new Map();
+function pngSize(buf) {
+  return buf.length > 24 && buf.toString("ascii", 1, 4) === "PNG" ? { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) } : null;
+}
+async function figures(el, docId) {
+  const out = [];
+  for (const img of el.querySelectorAll("img")) {
+    const src = img.getAttribute("src") || "";
+    let buf, ext;
+    const data = src.match(/^data:image\/(png|jpe?g|gif|webp);base64,(.+)$/);
+    if (data) { ext = data[1].replace("jpeg", "jpg"); buf = Buffer.from(data[2], "base64"); }
+    else if (/^https?:/.test(src)) { buf = await get(src, "buffer"); ext = "png"; }
+    else continue;
+    const name = `img/${docId.slice(0, 10)}-${images.size + 1}.${ext}`;
+    images.set(name, buf);
+    const alt = (img.getAttribute("alt") || img.getAttribute("title") || "").trim();
+    const size = pngSize(buf);
+    const dims = size ? ` width="${size.w}" height="${size.h}"` : "";
+    out.push(`<figure><img src="${name}" alt="${esc(alt)}"${dims} loading="lazy">${alt ? `<figcaption>${esc(alt)}</figcaption>` : ""}</figure>`);
+  }
+  return out;
+}
+
+// Penanda episode untuk serial yang ditulis dalam satu Doc:
+// baris tanggal ("Selasa, 7 Mei 2019"), "Prolog"/"Epilog", atau Heading 1.
+const HARI = "senin|selasa|rabu|kamis|jum.?at|sabtu|minggu|ahad";
+const isMarker = (tag, text) =>
+  tag === "h1" ||
+  /^(prolog|prologue|epilog|epilogue)$/i.test(text) ||
+  new RegExp(`^(${HARI}),?\\s+\\d{1,2}\\s+\\p{L}+\\s+\\d{4}\\.?$`, "iu").test(text);
+
 const docCache = new Map();
 async function readDoc(url, title) {
   const id = (url.match(/\/document\/d\/([\w-]+)/) || [])[1];
@@ -125,30 +157,47 @@ async function readDoc(url, title) {
   if (!docCache.has(id)) docCache.set(id, get(`https://docs.google.com/document/d/${id}/export?format=html`));
   const root = parse(await docCache.get(id));
   const styles = styleMap(root);
-  const blocks = [];
-  const texts = [];
+  // Tiap blok: { html, text, marker } — marker berisi teks penanda episode kalau blok ini penanda.
+  const items = [];
   for (const el of root.querySelector("body")?.childNodes || []) {
     const tag = el.tagName?.toLowerCase();
     if (!tag) continue;
     if (tag === "p" || /^h[1-6]$/.test(tag)) {
+      for (const f of await figures(el, id)) items.push({ html: f, text: "" });
       const text = el.text.replace(/\s+/g, " ").trim();
       if (!text) continue;
-      if (!blocks.length && norm(text) === norm(title)) continue; // judul di baris pertama Doc
+      if (!items.length && norm(text) === norm(title)) continue; // judul di baris pertama Doc
       const html = inline(el, styles).replace(/\s+/g, " ").trim();
-      if (/^h[1-2]$/.test(tag)) blocks.push(`<h2>${html}</h2>`);
-      else if (/^h/.test(tag)) blocks.push(`<h3>${html}</h3>`);
-      else blocks.push(`<p>${html}</p>`);
-      texts.push(text);
+      if (/^[-—–=_~*·.\s]{4,}$/.test(text)) { items.push({ html: `<p class="sep" aria-hidden="true">· · ·</p>`, text: "" }); continue; } // garis pemisah ketikan
+      const marker = isMarker(tag, text) ? text : null;
+      if (/^h[1-2]$/.test(tag)) items.push({ html: `<h2>${html}</h2>`, text, marker });
+      else if (/^h/.test(tag)) items.push({ html: `<h3>${html}</h3>`, text, marker });
+      else items.push({ html: `<p>${html}</p>`, text, marker });
     } else if (tag === "ul" || tag === "ol") {
-      const items = el.querySelectorAll("li").map((li) => inline(li, styles).trim()).filter(Boolean);
-      if (items.length) {
-        blocks.push(`<${tag}>${items.map((i) => `<li>${i}</li>`).join("")}</${tag}>`);
-        texts.push(el.text);
-      }
+      const lis = el.querySelectorAll("li").map((li) => inline(li, styles).trim()).filter(Boolean);
+      if (lis.length) items.push({ html: `<${tag}>${lis.map((i) => `<li>${i}</li>`).join("")}</${tag}>`, text: el.text });
     } else if (tag === "hr") {
-      blocks.push(`<p class="sep" aria-hidden="true">· · ·</p>`);
+      items.push({ html: `<p class="sep" aria-hidden="true">· · ·</p>`, text: "" });
     }
   }
+  return items;
+}
+
+// Pecah blok-blok Doc menjadi episode di tiap penanda. Teks sebelum penanda pertama ikut episode pertama.
+function splitEpisodes(items) {
+  const eps = [];
+  for (const it of items) {
+    if (it.marker) eps.push({ title: it.marker, items: [] });
+    else if (eps.length) eps[eps.length - 1].items.push(it);
+    else (eps.pre ||= []).push(it);
+  }
+  if (eps.length && eps.pre) eps[0].items.unshift(...eps.pre);
+  return eps;
+}
+
+function summarize(items) {
+  const blocks = items.map((i) => i.html);
+  const texts = items.map((i) => i.text).filter(Boolean);
   const words = texts.join(" ").split(/\s+/).filter(Boolean).length;
   const first = texts[0] || "";
   const excerpt = first.length > 180 ? first.slice(0, 180).replace(/\s+\S*$/, "") + "…" : first;
@@ -170,19 +219,23 @@ async function main() {
   const sheet = await readSheet();
   const rows = sheet.rows.filter((r) => r.status === "published");
   console.log(`Sheet: ${rows.length} baris berstatus published, kategori: ${sheet.allCats.join(", ")}.`);
+  // Untuk mencoba satu Doc tanpa mengubah Sheet: PREVIEW_ROW='{"title":"...","docUrl":"...","category":"Serial"}'
+  if (process.env.PREVIEW_ROW) {
+    const extra = JSON.parse(process.env.PREVIEW_ROW);
+    rows.push({ no: 999, status: "published", featured: false, eps: null, series: "", insight: "", published: null, ...extra });
+  }
   const used = new Set();
   const posts = [];
-  for (const r of rows) {
-    const doc = await readDoc(r.docUrl, r.title);
-    // Serial dikenali dari judulnya: baris Serial dengan judul sama = episode dari serial yang sama.
-    const seriesKey = r.category.toLowerCase() === "serial" ? (r.series || r.title) : "";
-    let slug = seriesKey && r.eps ? `${slugify(seriesKey)}-eps-${r.eps}` : slugify(r.title);
+  const add = (r, doc, extra) => {
+    const seriesKey = extra.seriesKey ?? "";
+    const eps = extra.eps ?? r.eps;
+    let slug = seriesKey && eps ? `${slugify(seriesKey)}-eps-${eps}` : slugify(r.title);
     if (used.has(slug)) slug = `${slug}-${slugify(String(r.no))}`;
     used.add(slug);
     const p = r.published;
     posts.push({
-      ...r, ...doc, slug,
-      insight: r.insight || doc.autoInsight,
+      ...r, ...doc, ...extra, slug, eps,
+      insight: extra.insight || doc.autoInsight,
       minutes: Math.max(1, Math.round(doc.words / config.wordsPerMinute)),
       dateLong: p ? `${p.d} ${BULAN[p.m]} ${p.y}` : "",
       dateShort: p ? `${p.d} ${BULAN[p.m].slice(0, 3)}` : "",
@@ -190,6 +243,19 @@ async function main() {
       seriesKey
     });
     console.log(`  ✓ ${slug}.html (${doc.words} kata)`);
+  };
+  for (const r of rows) {
+    const items = await readDoc(r.docUrl, r.title);
+    const isSerial = r.category.toLowerCase() === "serial";
+    // Serial dalam satu Doc: baris Serial tanpa "eps" dipecah per penanda (tanggal, Prolog/Epilog, Heading 1).
+    const parts = isSerial && !r.eps ? splitEpisodes(items) : [];
+    if (parts.length > 1) {
+      const seriesKey = r.series || r.title;
+      parts.forEach((ep, i) => add({ ...r, title: ep.title }, summarize(ep.items), { seriesKey, eps: i + 1, seriesInsight: r.insight }));
+      continue;
+    }
+    // Serial dikenali dari judulnya: baris Serial dengan judul sama = episode dari serial yang sama.
+    add(r, summarize(items), { seriesKey: isSerial ? (r.series || r.title) : "", insight: r.insight });
   }
   posts.sort((a, b) => sortKey(b) - sortKey(a) || Number(b.no) - Number(a.no));
 
@@ -206,6 +272,8 @@ async function main() {
   await mkdir(OUT, { recursive: true });
   await copyFile(new URL("./site.css", import.meta.url), new URL("site.css", OUT));
   await copyFile(new URL("./assets/rania.jpg", import.meta.url), new URL("rania.jpg", OUT));
+  if (images.size) await mkdir(new URL("img/", OUT), { recursive: true });
+  for (const [name, buf] of images) await writeFile(new URL(name, OUT), buf);
   await writeFile(new URL("index.html", OUT), homePage({ config, posts, cats, featured, series }));
   await writeFile(new URL("404.html", OUT), notFoundPage({ config }));
   for (const p of posts) {
