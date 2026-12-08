@@ -289,9 +289,7 @@ async function main() {
   const urls = ["", ...posts.map((p) => `${p.slug}.html`)].map((u) => `<url><loc>${config.siteUrl}${u}</loc></url>`).join("");
   await writeFile(new URL("sitemap.xml", OUT), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
   // Versi teks polos sitemap, cadangan kalau Search Console sulit membaca versi XML.
-  await writeFile(new URL("sitemap.txt", OUT), ["", ...posts.map((p) => `${p.slug}.html`)].map((u) => config.siteUrl + u).join("
-") + "
-");
+  await writeFile(new URL("sitemap.txt", OUT), ["", ...posts.map((p) => `${p.slug}.html`)].map((u) => config.siteUrl + u).join("\n") + "\n");
   await writeFile(new URL(".nojekyll", OUT), "");
   console.log(`Selesai: ${posts.length} halaman tulisan di dist/.`);
 }
