@@ -1,6 +1,6 @@
 // Ambil daftar tulisan dari Google Sheet (ekspor XLSX, supaya link smart chip ikut),
 // ambil isi tiap Google Doc (ekspor HTML), lalu tulis halaman statis ke folder dist/.
-import { mkdir, writeFile, copyFile, rm } from "node:fs/promises";
+import { mkdir, writeFile, copyFile, rm, readdir } from "node:fs/promises";
 import XLSX from "xlsx";
 import { parse } from "node-html-parser";
 import config from "./config.mjs";
@@ -272,6 +272,8 @@ async function main() {
   await mkdir(OUT, { recursive: true });
   await copyFile(new URL("./site.css", import.meta.url), new URL("site.css", OUT));
   await copyFile(new URL("./assets/rania.jpg", import.meta.url), new URL("rania.jpg", OUT));
+  // File di folder static/ disalin apa adanya ke akar situs (mis. file verifikasi Google Search Console).
+  for (const f of await readdir(new URL("./static/", import.meta.url))) await copyFile(new URL(`./static/${f}`, import.meta.url), new URL(f, OUT));
   if (images.size) await mkdir(new URL("img/", OUT), { recursive: true });
   for (const [name, buf] of images) await writeFile(new URL(name, OUT), buf);
   await writeFile(new URL("index.html", OUT), homePage({ config, posts, cats, featured, series }));
