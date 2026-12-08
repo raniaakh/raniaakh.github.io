@@ -70,7 +70,7 @@ export function homePage({ config, posts, cats, featured, series }) {
   ${topbar(config)}
   <div class="hero">
     <div class="htext">
-      <p class="hello">Halo, aku Rania.</p>
+      <p class="hello"><span class="avatar"><img src="rania.jpg" alt="" width="800" height="800"></span>Halo, aku Rania.</p>
       <h1 id="human">Aku menulis dua hal: yang dibaca <span class="m">mesin</span> dan yang dibaca <span class="h">manusia</span>. Yang di layarmu sekarang, keduanya.</h1>
       <pre id="machine" class="src" hidden aria-label="Kalimat yang sama dalam bentuk kode HTML">&lt;h1&gt;
   Aku menulis dua hal:
