@@ -1,11 +1,14 @@
 name: Build & deploy
 
+# Sekarang situs ditayangkan lewat `npm run deploy` (branch gh-pages).
+# Kalau billing GitHub sudah beres dan mau update otomatis lagi:
+# aktifkan push + schedule di bawah, lalu Settings → Pages → Source: GitHub Actions.
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:        # tombol "Run workflow" untuk update manual
-  schedule:
-    - cron: "0 */3 * * *"   # otomatis tiap 3 jam
+  workflow_dispatch:
+  # push:
+  #   branches: [main]
+  # schedule:
+  #   - cron: "0 */3 * * *"   # otomatis tiap 3 jam
 
 permissions:
   contents: read
