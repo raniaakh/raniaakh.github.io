@@ -15,7 +15,6 @@ function head({ config, title, description, url, type = "website" }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(url)}">
-<meta property="og:image" content="${esc(config.siteUrl)}rania.jpg">
 <link rel="canonical" href="${esc(url)}">
 ${FONTS}
 <link rel="stylesheet" href="site.css">
@@ -81,7 +80,7 @@ export function homePage({ config, posts, cats, featured, series }) {
 &lt;/h1&gt;</pre>
       <button class="flip" type="button" id="flip" aria-pressed="false">Baca sebagai mesin</button>
     </div>
-    <div class="portrait"><img src="rania.jpg" alt="Foto Rania" width="800" height="800"></div>
+    <div class="mark" aria-hidden="true"><span class="m">&lt;/&gt;</span><span class="h">“”</span></div>
     <dl class="stats">${stats.map(([n, l]) => `<div><dt>${esc(l)}</dt><dd>${esc(n)}</dd></div>`).join("")}</dl>
   </div>
   <ul class="cats">${perCat.map(([c, n]) => `<li><b>${esc(c)}</b><span>${esc(n)}</span></li>`).join("")}</ul>

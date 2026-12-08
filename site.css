@@ -40,9 +40,10 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--peach);outline-offs
 .hero .intro{font:400 19px/1.5 var(--serif);margin-top:18px;max-width:42ch;opacity:.85}
 .flip{align-self:flex-start;margin-top:22px;font:700 14px var(--grot);color:var(--moss);background:var(--peach);border:0;border-radius:999px;min-height:44px;padding:0 20px;cursor:pointer}
 .flip[aria-pressed=true]{background:var(--on)}
-/* Foto berwarna di panel tinggi; latar putih foto menyatu dengan warna panel. Sudut kanan bawah melengkung besar. */
-.portrait{position:relative;min-height:clamp(340px,36vw,480px);border-radius:24px 24px 110px 24px;overflow:hidden;background:var(--halo)}
-.portrait img{position:absolute;left:50%;bottom:-6%;width:132%;max-width:none;height:auto;transform:translateX(-50%);mix-blend-mode:multiply;display:block}
+/* Panel tinggi tanpa foto: dua tanda baca untuk dua jenis tulisan. Kode di atas, kutipan di bawah. Sudut kanan bawah melengkung besar. */
+.mark{min-height:clamp(340px,36vw,480px);border-radius:24px 24px 110px 24px;background:var(--halo);color:#3E4834;display:grid;align-content:space-between;padding:clamp(22px,2.6vw,36px)}
+.mark .m{font:600 clamp(56px,6.4vw,96px)/1 var(--mono);letter-spacing:-.08em}
+.mark .h{justify-self:end;margin-right:clamp(12px,2vw,28px);font:italic 400 clamp(140px,15vw,220px)/.55 var(--serif);color:#9A4F27}
 .stats{margin:0;display:grid;align-content:space-between;gap:12px}
 .stats div{display:grid;justify-items:end;text-align:right;padding-bottom:12px;border-bottom:1px solid rgba(238,234,223,.22)}
 .stats div:last-child{border-bottom:0}
@@ -126,6 +127,6 @@ footer.band .mail{font-family:var(--mono);font-size:13px;opacity:.85;user-select
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:560px){.grid,.related .grid{grid-template-columns:1fr}.body{font-size:18px}
-  .hero{grid-template-columns:1fr}.portrait{min-height:320px}
+  .hero{grid-template-columns:1fr}.mark{min-height:280px}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-last-child(2){border-bottom:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

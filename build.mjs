@@ -205,7 +205,6 @@ async function main() {
   await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
   await copyFile(new URL("./site.css", import.meta.url), new URL("site.css", OUT));
-  await copyFile(new URL("./assets/rania.jpg", import.meta.url), new URL("rania.jpg", OUT));
   await writeFile(new URL("index.html", OUT), homePage({ config, posts, cats, featured, series }));
   await writeFile(new URL("404.html", OUT), notFoundPage({ config }));
   for (const p of posts) {
