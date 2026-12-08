@@ -20,7 +20,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--peach);outline-offs
 /* pita atas */
 .band{background:var(--moss);color:var(--on)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:20px;font-weight:700}
-.top .name{font-size:18px;text-decoration:none}
+.top .name{font-size:18px;text-decoration:none;display:inline-flex;align-items:center;gap:10px}
 .top nav{display:flex;gap:20px;font-weight:500}
 .top nav a{text-decoration:none;opacity:.8;padding-block:10px}
 .top nav a:hover,.top nav a[aria-current=page]{opacity:1}
@@ -31,9 +31,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--peach);outline-offs
 .hcard .wrap{max-width:none;padding-inline:0}
 .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.5fr);gap:clamp(18px,2.6vw,36px);align-items:stretch;padding-top:12px}
 .htext{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:8px}
-.hello{font:italic 400 clamp(18px,1.8vw,22px) var(--serif);color:var(--peach);margin-bottom:14px;display:flex;align-items:center;gap:12px}
-/* Foto kecil saja, seperti tanda tangan di samping sapaan. */
-.avatar{position:relative;width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--halo);flex:none}
+.hello{font:italic 400 clamp(18px,1.8vw,22px) var(--serif);color:var(--peach);margin-bottom:14px}
+/* Foto kecil di samping nama, seperti tanda tangan. */
+.avatar{position:relative;width:34px;height:34px;border-radius:50%;overflow:hidden;background:var(--halo);flex:none}
 .avatar img{position:absolute;left:50%;top:2%;width:112%;max-width:none;height:auto;transform:translateX(-51%);mix-blend-mode:multiply}
 .hero h1{font:700 clamp(30px,3.7vw,50px)/1.02 var(--grot);letter-spacing:-.03em;text-wrap:balance}
 .hero h1 .m{font:600 .82em var(--mono);letter-spacing:-.04em;color:var(--peach)}
