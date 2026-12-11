@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XJ94CTF3YK"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XJ94CTF3YK');</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catatan Rania</title>
+<meta name="description" content="Catatan pendek dan panjang dari seorang developer yang suka mencari makna di balik hal sehari-hari.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Catatan Rania">
+<meta property="og:description" content="Catatan pendek dan panjang dari seorang developer yang suka mencari makna di balik hal sehari-hari.">
+<meta property="og:url" content="https://raniaakh.github.io/">
+<link rel="canonical" href="https://raniaakh.github.io/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="stage"><div class="hcard">
+  <div class="wrap"><header class="top">
+  <a class="name" href="index.html"><span class="avatar"><img src="rania.jpg" alt="" width="800" height="800"></span>Rania Akhmalia</a>
+  <nav><a href="index.html" aria-current="page">Tulisan</a><a href="https://raniaakh.github.io/works/" target="_blank" rel="noopener">Kode ↗</a></nav>
+</header></div>
+  <div class="hero">
+    <div class="htext">
+      <p class="hello">Halo, aku Rania.</p>
+      <h1 id="human">Aku menulis dua hal: yang dibaca <span class="m">mesin</span> dan yang dibaca <span class="h">manusia</span>. Yang di layarmu sekarang, keduanya.</h1>
+      <pre id="machine" class="src" hidden aria-label="Kalimat yang sama dalam bentuk kode HTML">&lt;h1&gt;
+  Aku menulis dua hal:
+  yang dibaca &lt;span&gt;mesin&lt;/span&gt;
+  dan yang dibaca &lt;span&gt;manusia&lt;/span&gt;.
+  Yang di layarmu sekarang, keduanya.
+&lt;/h1&gt;</pre>
+      <button class="flip" type="button" id="flip" aria-pressed="false">Baca sebagai mesin</button>
+    </div>
+    <div class="mark" aria-hidden="true"><span class="m">&lt;/&gt;</span><span class="h">“”</span></div>
+    <dl class="stats"><div><dt>tulisan terbit</dt><dd>3</dd></div><div><dt>kategori</dt><dd>4</dd></div><div><dt>serial</dt><dd>1</dd></div></dl>
+  </div>
+  <ul class="cats"><li><b>Opini</b><span>1 tulisan</span></li><li><b>Cerpen</b><span>Masih kosong</span></li><li><b>Serial</b><span>1 serial · 32 episode</span></li><li><b>Refleksi</b><span>1 tulisan</span></li></ul>
+</div></div>
+<main class="wrap">
+  <a class="lead" href="pembicaraan-yang-belum-pernah.html">
+    <div><span class="kicker">Pilihan · Refleksi · 11 Desember 2026</span><h2>Pembicaraan yang belum pernah</h2><p class="meta">3 menit baca</p></div>
+    <div><blockquote>“Ada satu pembicaraan yang sebelumnya belum pernah kami lakukan.”</blockquote><span class="more">Baca tulisannya →</span></div>
+  </a>
+  <section class="archive" aria-labelledby="arsip">
+    <div class="ahead">
+      <h2 id="arsip">Semua tulisan</h2>
+      <div class="chips" role="group" aria-label="Filter kategori">
+        <button class="chip" type="button" aria-pressed="true" data-c="Semua">Semua</button><button class="chip" type="button" aria-pressed="false" data-c="Opini">Opini</button><button class="chip" type="button" aria-pressed="false" data-c="Cerpen">Cerpen</button><button class="chip" type="button" aria-pressed="false" data-c="Serial">Serial</button><button class="chip" type="button" aria-pressed="false" data-c="Refleksi">Refleksi</button>
+      </div>
+    </div>
+    <div class="grid"><a class="item" href="pembicaraan-yang-belum-pernah.html" data-cat="Refleksi">
+  <q>Ada satu pembicaraan yang sebelumnya belum pernah kami lakukan.</q>
+  <h3>Pembicaraan yang belum pernah</h3>
+  <span>Refleksi · 11 Des 2026</span>
+</a><a class="item" href="ramadan-di-taiwan-2019-eps-1.html" data-cat="Serial">
+  <q>Perhimpunan Pelajar Indonesia Taiwan atau disingkat dengan PPI Taiwan adalah organisasi yang menjadi titik temu bagi kami.</q>
+  <h3>Ramadan di Taiwan, 2019</h3>
+  <span>Serial · 32 episode · 8 Des 2026</span>
+</a><a class="item" href="bayi-dan-kecerdasan-buatan.html" data-cat="Opini">
+  <q>Manusia sejak lahir pasti memiliki kecerdasan yang bermacam-macam.</q>
+  <h3>Bayi dan Kecerdasan Buatan</h3>
+  <span>Opini · 7 Des 2026</span>
+</a></div>
+    <p class="empty" id="none" hidden>Belum ada tulisan di kategori ini.</p>
+  </section>
+</main>
+<footer class="band"><div class="wrap foot">
+  <span>Selain menulis karya, aku juga menulis kode. <a href="https://raniaakh.github.io/works/" target="_blank" rel="noopener">Lihat Kode ↗</a></span>
+  <span class="mail">raniaakhmalia@gmail.com</span>
+</div></footer>
+<script>
+{
+const flip=document.getElementById("flip"),human=document.getElementById("human"),machine=document.getElementById("machine");
+flip.addEventListener("click",()=>{
+  const toMachine=machine.hidden;
+  machine.hidden=!toMachine;human.hidden=toMachine;
+  flip.setAttribute("aria-pressed",String(toMachine));
+  flip.textContent=toMachine?"Baca sebagai manusia":"Baca sebagai mesin";
+});
+const chips=document.querySelectorAll(".chip"),none=document.getElementById("none");
+chips.forEach(b=>b.addEventListener("click",()=>{
+  const c=b.dataset.c;let shown=0;
+  chips.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  document.querySelectorAll(".archive .item").forEach(p=>{const on=c==="Semua"||p.dataset.cat===c;p.hidden=!on;if(on)shown++});
+  none.hidden=shown>0;
+}));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://raniaakh.github.io/sitemap.xml
